@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "sendguard",
+  "version": "1.0.0",
+  "description": "Pre-send email decision firewall for AI agents. Check outbound emails for deliverability, content risk, sender signals, and policy compliance before sending.",
+  "author": {
+    "name": "SendGuard",
+    "email": "hi@sendguard.ai",
+    "url": "https://sendguard.ai"
+  },
+  "homepage": "https://sendguard.ai",
+  "repository": "https://github.com/sendguardai/sendguard-plugin",
+  "license": "MIT",
+  "keywords": [
+    "email",
+    "preflight",
+    "deliverability",
+    "outbound",
+    "guardrails",
+    "firewall",
+    "approval",
+    "mcp"
+  ]
+}
