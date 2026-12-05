@@ -1,0 +1,16 @@
+{
+  "name": "sendguard-marketplace",
+  "owner": {
+    "name": "SendGuard",
+    "email": "hi@sendguard.ai",
+    "url": "https://sendguard.ai"
+  },
+  "plugins": [
+    {
+      "name": "sendguard",
+      "description": "Pre-send email decision firewall for AI agents (allow, delay, requires_approval, or block).",
+      "version": "1.1.0",
+      "source": "./"
+    }
+  ]
+}

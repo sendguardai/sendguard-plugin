@@ -1,6 +1,6 @@
 # SendGuard Plugin
 
-Official [Agent Plugins](https://agent-plugins.org) package for **[SendGuard](https://sendguard.ai)** — the pre-send email decision firewall for AI agents.
+Official [Agent Plugins](https://agent-plugins.org) package for **[SendGuard](https://sendguard.ai)** — the pre-send email decision firewall for AI agents. Compatible with **Rakazo**, **Claude Code**, **Claude**, **ChatGPT / Codex**, **Cursor**, **GitHub Copilot**, **VS Code**, and **Cline**.
 
 Check any outbound email before your AI agent or bot sends it. SendGuard evaluates recipient deliverability, sender SPF/DKIM/DMARC signals, content risk patterns, recipient cooldowns, and outbound policy, returning `allow`, `delay`, `requires_approval`, or `block` with structured reason codes and recommendations. SendGuard never sends email itself; your existing email integration enforces the decision.
 
@@ -8,38 +8,55 @@ Check any outbound email before your AI agent or bot sends it. SendGuard evaluat
 
 ### Hosted MCP Server (`mcp.json`)
 
-Connects over `streamable-http` to `https://api.sendguard.ai/mcp` and exposes six tools:
+Connects over `streamable-http` to `https://api.sendguard.ai/mcp` with automatic **OAuth 2.1 + PKCE (`S256`)** discovery (RFC 9728 / RFC 8414, supporting both CIMD and RFC 7591 Dynamic Client Registration) and exposes six tools:
 
-| Tool | Auth Required | Description |
-| --- | --- | --- |
-| `preflight_email` | Optional (3 free checks/day per IP without a key) | Evaluate an outbound email and return `allow`, `delay`, `requires_approval`, or `block` with risk score, reasons, and recommendations. |
-| `get_pricing` | No | List subscription plans and prepaid credit top-up packages (starts at the $1 Pilot for 100 checks). |
-| `start_signup` | No | Start RFC 8628 OAuth device authorization so a human can approve a scoped API key with an optional monthly USD spend cap. |
-| `poll_signup` | No | Poll for human approval from `start_signup` and receive the issued `sk_live_...` API key once. |
-| `get_account` | Yes (`Bearer sk_...` or `X-API-Key`) | Check the connected account's plan, remaining credits, and auto-recharge status. |
-| `create_topup_link` | Yes (`billing:topup` scope) | Generate a hosted Stripe checkout link for a human to purchase prepaid credits. |
+| Tool | Description |
+| --- | --- |
+| `preflight_email` | Evaluate an outbound email and return `allow`, `delay`, `requires_approval`, or `block` with risk score, reasons, and recommendations. |
+| `get_pricing` | List subscription plans and prepaid credit top-up packages (starts at the $1 Pilot for 100 checks). |
+| `get_account` | Check the connected account's plan, remaining credits, and auto-recharge status. |
+| `create_topup_link` | Generate a hosted Stripe checkout link for a human to purchase prepaid credits (`billing:topup` scope). |
+| `start_signup` | Start RFC 8628 OAuth device authorization for headless agents without a browser. |
+| `poll_signup` | Poll for human approval from `start_signup` and receive the issued `sk_live_...` API key once. |
 
 ### Companion Skills (`skills/`)
 
 - **`email-preflight`** — Teaches bots to preflight outbound emails and multi-step sequences before sending, and how to act on `allow`, `delay`, `requires_approval`, and `block`.
-- **`sendguard-account`** — Guides bots through checking pricing, requesting a human-approved API key (`start_signup` / `poll_signup`), checking credit balances, and creating top-up links.
+- **`sendguard-account`** — Guides bots through checking pricing, checking credit balances, requesting a human-approved API key, and creating top-up links.
 
-## Install in Rakazo
+## Installation
 
+### Rakazo
 1. Open **Integrations** → **+** → **From GitHub**.
 2. Paste `https://github.com/sendguardai/sendguard-plugin` and choose **Preview**.
 3. Choose **Connect** to install the `sendguard` MCP connector, and **Add skills** under **Skills** to install `email-preflight` and `sendguard-account`.
-4. Select a bot, choose **Use in this bot**, and ask it to preflight an email (works immediately with 3 free anonymous checks per day).
+4. Click **Sign in** on the installed server to authorize via OAuth 2.1 in your browser (new accounts receive free signup bonus credits immediately).
 
-## Authentication (Optional for Free Trial, Required for Production Credits)
+### Claude Code
+```bash
+/plugin marketplace add sendguardai/sendguard-plugin
+/plugin install sendguard@sendguard-marketplace
+```
+Or connect the MCP server directly:
+```bash
+claude mcp add --transport http sendguard https://api.sendguard.ai/mcp
+```
 
-SendGuard works out of the box without credentials for up to **3 free `preflight_email` checks per day per IP**, plus `get_pricing`, `start_signup`, and `poll_signup`.
+### GitHub Copilot CLI / VS Code
+```bash
+copilot plugin marketplace add sendguardai/sendguard-plugin
+copilot plugin install sendguard
+```
 
-For production volume or account tools (`get_account`, `create_topup_link`):
+### Cursor
+Install from the Cursor Marketplace or add `https://api.sendguard.ai/mcp` as a remote `streamable-http` MCP server and sign in via OAuth.
 
-1. Create an API key at [app.sendguard.ai](https://app.sendguard.ai) or ask your bot to run `start_signup` and approve the code in your browser.
-2. In Rakazo, open **Integrations** → **+** → **Manage MCP servers**, edit **sendguard**, and expand **Advanced**.
-3. Paste your `sk_live_...` API key into **Access token (optional)** (sends `Authorization: Bearer sk_live_...`), or set custom header `X-API-Key` to `sk_live_...`.
+## Authentication
+
+SendGuard supports **OAuth 2.1 + PKCE (`S256`)** auto-discovered from `https://api.sendguard.ai/mcp`:
+
+- **Browser Sign-In (Recommended)**: Choose **Sign in / Connect** in your MCP client, log in with Google or GitHub on `app.sendguard.ai`, choose scopes and an optional monthly spend cap, and click **Approve Connection**. You can revoke the issued token anytime under **API Keys**.
+- **Manual API Key (Headless / CI)**: Create an API key at [app.sendguard.ai](https://app.sendguard.ai) and pass `Authorization: Bearer sk_live_...` (or `X-API-Key: sk_live_...`).
 
 Never commit API keys into `mcp.json` or repository files.
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "sendguard",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Pre-send email decision firewall for AI agents. Check outbound emails for deliverability, content risk, sender signals, and policy compliance before sending.",
   "author": {
     "name": "SendGuard",

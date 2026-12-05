@@ -15,4 +15,4 @@ Run a SendGuard preflight check before handing an outbound email to any email se
    - `delay`: Do not send now. Wait `delay_seconds` and run `preflight_email` again when ready to send.
    - `block`: Do not send. Report the `reasons` (such as undeliverable address, disposable domain, cooldown/duplicate contact, or policy block) and `suggested_email` if provided.
 3. Preflight each message once immediately before sending. An `allow` decision counts as a contact toward recipient cooldown and duplicate-contact rules.
-4. If `preflight_email` returns `anonymous_limit_reached` or `insufficient_credits`, follow `next_action` (`start_signup` to request an API key, or `create_topup_link` to generate a payment link for credits).
+4. If the server requires authentication, ask the user to click **Sign in / Connect** on the SendGuard MCP integration. If `preflight_email` returns `insufficient_credits`, follow `next_action` (`create_topup_link` or `human_topup`).
